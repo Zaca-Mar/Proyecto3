@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Sesion } from '../entities/sesion.entity';
+import { SeguimientoMolestia } from '../../molestias/entities/seguimiento-molestia.entity';
 import { Plan } from '../../planes/entities/plan.entity';
 import { AsistenciasQueryService } from '../queries/asistencias-query.service';
 import { fechaHoy } from '../../common/utils/fechas';
@@ -14,6 +15,8 @@ export class IniciarSesionUseCase {
     private readonly sesiones: Repository<Sesion>,
     @InjectRepository(Plan)
     private readonly planes: Repository<Plan>,
+    @InjectRepository(SeguimientoMolestia)
+    private readonly seguimientos: Repository<SeguimientoMolestia>,
     private readonly asistencias: AsistenciasQueryService,
   ) {}
 
@@ -24,7 +27,12 @@ export class IniciarSesionUseCase {
       where: { alumnoId, estado: 'abierta' },
       relations: { series: true },
     });
-    if (abierta) return abierta;
+    if (abierta) {
+      return {
+        ...abierta,
+        seguimientos: await this.seguimientos.findBy({ sesionId: abierta.id }),
+      };
+    }
 
     const plan = await this.planes.findOne({
       where: { alumnoId, activo: true },
@@ -57,7 +65,7 @@ export class IniciarSesionUseCase {
         incremento: e.ejercicio.incremento,
       }));
 
-    const sesion = await this.sesiones.save(
+    const creada = await this.sesiones.save(
       this.sesiones.create({
         alumnoId,
         planId: plan.id,
@@ -67,6 +75,7 @@ export class IniciarSesionUseCase {
         prescripto,
       }),
     );
-    return { ...sesion, series: [] };
+    const sesion = await this.sesiones.findOneOrFail({ where: { id: creada.id } });
+    return { ...sesion, series: [], seguimientos: [] };
   }
 }

@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Sesion } from '../entities/sesion.entity';
 import { Molestia } from '../../molestias/entities/molestia.entity';
+import { SeguimientoMolestia } from '../../molestias/entities/seguimiento-molestia.entity';
 import { Sugerencia } from '../entities/sugerencia.entity';
 import { SesionesQueryService } from '../queries/sesiones-query.service';
 import { sugerirCarga } from '../../progresion/engine';
@@ -16,6 +17,8 @@ export class CerrarSesionUseCase {
     private readonly sesiones: Repository<Sesion>,
     @InjectRepository(Molestia)
     private readonly molestias: Repository<Molestia>,
+    @InjectRepository(SeguimientoMolestia)
+    private readonly seguimientos: Repository<SeguimientoMolestia>,
     @InjectRepository(Sugerencia)
     private readonly sugerencias: Repository<Sugerencia>,
     private readonly sesionesQuery: SesionesQueryService,
@@ -23,6 +26,29 @@ export class CerrarSesionUseCase {
 
   async ejecutar(alumnoId: number, sesionId: number) {
     const sesion = await this.sesionesQuery.exigirAbierta(alumnoId, sesionId);
+
+    // Si completó la última serie de un ejercicio con molestia previa, debe
+    // registrar el nivel de dolor antes de cerrar la sesión.
+    const creadaSesion = sesion.creada ? new Date(sesion.creada).getTime() : Infinity;
+    const previas = (await this.molestias.findBy({ alumnoId })).filter(
+      (m) => new Date(m.creada).getTime() < creadaSesion,
+    );
+    const cargados = await this.seguimientos.findBy({ sesionId: sesion.id });
+
+    for (const ejercicio of sesion.prescripto.filter((p) => p.bloque === 'musculacion')) {
+      const hechas = sesion.series.filter((s) => s.ejercicioId === ejercicio.ejercicioId);
+      if (hechas.length < ejercicio.series) continue;
+
+      const molestia = previas
+        .filter((m) => m.ejercicioId === ejercicio.ejercicioId)
+        .sort((a, b) => new Date(b.creada).getTime() - new Date(a.creada).getTime())[0];
+      if (molestia && !cargados.some((s) => s.molestiaId === molestia.id)) {
+        throw new BadRequestException(
+          `Antes de cerrar, registrá el nivel de molestia de ${ejercicio.nombre}.`,
+        );
+      }
+    }
+
     sesion.estado = 'cerrada';
     await this.sesiones.save({ id: sesion.id, estado: 'cerrada' });
 

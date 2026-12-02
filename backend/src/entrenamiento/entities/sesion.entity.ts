@@ -1,4 +1,4 @@
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { Serie } from './serie.entity';
 
 export interface PrescriptoSnapshot {
@@ -33,6 +33,10 @@ export class Sesion {
 
   @Column({ default: 'abierta' })
   estado: 'abierta' | 'cerrada';
+
+  /** Momento de creación: distingue molestias previas de las reportadas en la sesión. */
+  @CreateDateColumn()
+  creada: Date;
 
   /** Copia de lo prescripto al iniciar: el historial no cambia si el plan se edita. */
   @Column('simple-json')

@@ -148,6 +148,7 @@ export class ResumenQueryService {
         ejercicio: m.ejercicio.nombre,
         zona: m.zona,
         observacion: m.observacion,
+        nivel: m.nivel,
         leida: m.leida,
         creada: m.creada,
       })),

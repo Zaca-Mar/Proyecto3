@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { fmt, type Ejercicio, type Sesion } from '../../dominio/modelos';
 import ModalMolestia from './componentes/ModalMolestia';
+import ModalNivelMolestia from './componentes/ModalNivelMolestia';
 import Paso from './componentes/Paso';
 import { useGym } from './hooks/useGym';
 
@@ -84,6 +85,13 @@ export default function Gym({ sesion, terminado, salir }: Props) {
       {gym.todoCompleto && (
         <div className="exito">
           ✓ Completaste todas las series de musculación. Podés cerrar la sesión.
+        </div>
+      )}
+
+      {gym.pendientesEvaluacion.length > 0 && (
+        <div className="aviso">
+          ⚑ Antes de cerrar, registrá el nivel de molestia de{' '}
+          {gym.pendientesEvaluacion[0].nombre}.
         </div>
       )}
 
@@ -215,6 +223,15 @@ export default function Gym({ sesion, terminado, salir }: Props) {
             setModal(null);
             gym.refrescarSesion().catch(() => undefined);
           }}
+        />
+      )}
+
+      {gym.evaluacion && (
+        <ModalNivelMolestia
+          molestia={gym.evaluacion.molestia}
+          ejercicioNombre={gym.evaluacion.ejercicioNombre}
+          sesionId={gym.actual.id}
+          onGuardado={gym.cerrarEvaluacion}
         />
       )}
     </div>

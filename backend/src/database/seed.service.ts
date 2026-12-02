@@ -197,6 +197,7 @@ export class SeedService implements OnApplicationBootstrap {
 
     const banca = ejercicios['Press banca'];
     const remo = ejercicios['Remo con barra'];
+    const hip = ejercicios['Hip thrust'];
     await this.series.save([
       { sesion: { id: sesion.id } as Sesion, ejercicioId: banca.id, numero: 1, carga: 40, repeticiones: 10, rpe: 8 },
       { sesion: { id: sesion.id } as Sesion, ejercicioId: banca.id, numero: 2, carga: 40, repeticiones: 9, rpe: 8 },
@@ -206,13 +207,24 @@ export class SeedService implements OnApplicationBootstrap {
       { sesion: { id: sesion.id } as Sesion, ejercicioId: remo.id, numero: 3, carga: 35, repeticiones: 9, rpe: 8 },
     ]);
 
-    await this.molestias.save({
-      alumnoId: lucas.id,
-      ejercicioId: banca.id,
-      zona: 'hombro',
-      observacion: 'Siento una molestia en el hombro derecho al bajar la barra.',
-      leida: false,
-    });
+    await this.molestias.save([
+      {
+        alumnoId: lucas.id,
+        ejercicioId: banca.id,
+        zona: 'hombro',
+        observacion: 'Siento una molestia en el hombro derecho al bajar la barra.',
+        nivel: 7,
+        leida: false,
+      },
+      {
+        alumnoId: lucas.id,
+        ejercicioId: hip.id,
+        zona: 'cadera',
+        observacion: 'Me molesta la cadera al empujar en el hip thrust.',
+        nivel: 6,
+        leida: true,
+      },
+    ]);
 
     console.log('Datos de prueba cargados (contraseña de todos: 1234)');
   }

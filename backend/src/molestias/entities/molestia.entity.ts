@@ -22,6 +22,10 @@ export class Molestia {
   @Column()
   observacion: string;
 
+  /** Nivel de dolor declarado por el alumno (1 a 10). */
+  @Column({ type: 'int', default: 5 })
+  nivel: number;
+
   @Column({ default: false })
   leida: boolean;
 

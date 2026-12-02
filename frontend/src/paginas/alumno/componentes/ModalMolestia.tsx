@@ -1,7 +1,13 @@
 import { useState } from 'react';
 import { api, mensajeDeError } from '../../../api/cliente';
-import { ZONAS, type Ejercicio } from '../../../dominio/modelos';
+import {
+  etiquetaDolor,
+  severidadDolor,
+  ZONAS,
+  type Ejercicio,
+} from '../../../dominio/modelos';
 import { molestiaSchema } from '../../../esquemas/molestia.schema';
+import SelectorNivelDolor from './SelectorNivelDolor';
 
 interface Props {
   ejercicio: Ejercicio;
@@ -11,12 +17,13 @@ interface Props {
 export default function ModalMolestia({ ejercicio, cerrar }: Props) {
   const [zona, setZona] = useState(ejercicio.zonas[0] ?? '');
   const [texto, setTexto] = useState('');
+  const [nivel, setNivel] = useState(5);
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [enviada, setEnviada] = useState(false);
 
   async function enviar() {
-    const validado = molestiaSchema.safeParse({ zona, observacion: texto });
+    const validado = molestiaSchema.safeParse({ zona, observacion: texto, nivel });
     if (!validado.success) return setError(validado.error.issues[0].message);
 
     setError('');
@@ -28,6 +35,7 @@ export default function ModalMolestia({ ejercicio, cerrar }: Props) {
           ejercicioId: ejercicio.id,
           zona: validado.data.zona,
           observacion: validado.data.observacion,
+          nivel: validado.data.nivel,
         },
       });
       setEnviada(true);
@@ -50,7 +58,12 @@ export default function ModalMolestia({ ejercicio, cerrar }: Props) {
               sistema no recomienda alternativas: la decisión es del entrenador.
             </p>
             <div className="card">
-              <span className="pill a">{zona}</span>
+              <div className="fila" style={{ justifyContent: 'flex-start' }}>
+                <span className="pill a">{zona}</span>
+                <span className={`nivel-badge ${severidadDolor(nivel)}`}>
+                  {nivel}/10 · {etiquetaDolor(nivel)}
+                </span>
+              </div>
               <p>“{texto}”</p>
             </div>
             <button className="btn" onClick={cerrar} type="button">
@@ -75,6 +88,7 @@ export default function ModalMolestia({ ejercicio, cerrar }: Props) {
                 ))}
               </select>
             </label>
+            <SelectorNivelDolor nivel={nivel} onChange={setNivel} ayuda="¿Cuánto te duele?" />
             <label>
               Observación · máximo 140 caracteres
               <textarea

@@ -1,4 +1,9 @@
-import { fmt, type MolestiaAlumno, type Prescripto } from '../../../dominio/modelos';
+import {
+  fmt,
+  severidadDolor,
+  type MolestiaAlumno,
+  type Prescripto,
+} from '../../../dominio/modelos';
 
 interface Props {
   prescripto: Prescripto;
@@ -35,7 +40,12 @@ export default function TarjetaEjercicioHoy({
 
       {molestia && (
         <div className="aviso">
-          <b className="ambar">⚑ Molestia reportada · {molestia.zona}</b>
+          <div className="fila" style={{ justifyContent: 'flex-start' }}>
+            <b className="ambar">⚑ Molestia · {molestia.zona}</b>
+            <span className={`nivel-badge ${severidadDolor(molestia.nivel)}`}>
+              {molestia.nivel}/10
+            </span>
+          </div>
           <div>{molestia.observacion}</div>
           <span className="mu">
             {molestia.leida ? 'Tu entrenador ya la vio' : 'Sin leer por tu entrenador'}

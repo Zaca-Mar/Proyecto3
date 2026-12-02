@@ -2,19 +2,27 @@ import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/commo
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Sesion } from '../entities/sesion.entity';
+import { SeguimientoMolestia } from '../../molestias/entities/seguimiento-molestia.entity';
 
 @Injectable()
 export class SesionesQueryService {
   constructor(
     @InjectRepository(Sesion)
     private readonly sesiones: Repository<Sesion>,
+    @InjectRepository(SeguimientoMolestia)
+    private readonly seguimientos: Repository<SeguimientoMolestia>,
   ) {}
 
-  actual(alumnoId: number) {
-    return this.sesiones.findOne({
+  async actual(alumnoId: number) {
+    const sesion = await this.sesiones.findOne({
       where: { alumnoId, estado: 'abierta' },
       relations: { series: true },
     });
+    if (!sesion) return null;
+    return {
+      ...sesion,
+      seguimientos: await this.seguimientos.findBy({ sesionId: sesion.id }),
+    };
   }
 
   async exigirAbierta(alumnoId: number, sesionId: number) {
