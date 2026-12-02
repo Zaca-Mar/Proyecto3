@@ -40,12 +40,6 @@ export class MolestiasController {
     return this.molestias.mias(usuario.sub);
   }
 
-  @Roles('alumno')
-  @Get('evolucion')
-  evolucion(@Yo() usuario: UsuarioToken) {
-    return this.molestias.evolucion(usuario.sub);
-  }
-
   @Roles('entrenador')
   @Get()
   lista(@Yo() usuario: UsuarioToken) {

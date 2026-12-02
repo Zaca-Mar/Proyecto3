@@ -1,31 +1,18 @@
 import { useEffect, useState } from 'react';
 import { api, mensajeDeError } from '../../api/cliente';
-import {
-  etiquetaDolor,
-  severidadDolor,
-  type Estadisticas,
-  type EvolucionMolestia,
-} from '../../dominio/modelos';
-import { fechaDia } from '../../utils/formato';
+import type { Estadisticas } from '../../dominio/modelos';
 import TarjetaProgreso from './componentes/progreso/TarjetaProgreso';
 import VolumenSemanal from './componentes/progreso/VolumenSemanal';
 
 export default function Progreso() {
   const [datos, setDatos] = useState<Estadisticas | null>(null);
-  const [evolucion, setEvolucion] = useState<EvolucionMolestia[]>([]);
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(true);
   const [abierto, setAbierto] = useState<number | null>(null);
 
   useEffect(() => {
-    Promise.all([
-      api<Estadisticas>('/estadisticas'),
-      api<EvolucionMolestia[]>('/molestias/evolucion'),
-    ])
-      .then(([estadisticas, evoluciones]) => {
-        setDatos(estadisticas);
-        setEvolucion(evoluciones);
-      })
+    api<Estadisticas>('/estadisticas')
+      .then(setDatos)
       .catch((e) => setError(mensajeDeError(e)))
       .finally(() => setCargando(false));
   }, []);
@@ -93,46 +80,6 @@ export default function Progreso() {
 
           {datos.volumenSemanal.length > 0 && (
             <VolumenSemanal semanas={datos.volumenSemanal} />
-          )}
-
-          {evolucion.length > 0 && (
-            <section className="bloque-progreso">
-              <div className="fila">
-                <h2>Evolución de molestias</h2>
-                <span className="pill">nivel 1–10</span>
-              </div>
-              <p className="mu">
-                Seguimiento del dolor reportado: amarillo leve, naranja moderado y rojo severo.
-              </p>
-
-              {evolucion.map((ev) => (
-                <article className="card progreso-card" key={ev.ejercicioId}>
-                  <div className="fila">
-                    <div>
-                      <b>{ev.ejercicio}</b>
-                      <div className="mu">{ev.zona}</div>
-                    </div>
-                    <span className={`nivel-badge ${severidadDolor(ev.ultimoNivel)}`}>
-                      {ev.ultimoNivel}/10 · {etiquetaDolor(ev.ultimoNivel)}
-                    </span>
-                  </div>
-
-                  <div className="evolucion-lista">
-                    {ev.puntos.map((punto, i) => (
-                      <div className="evolucion-punto" key={`${ev.ejercicioId}-${i}`}>
-                        <span className="mu">{fechaDia(punto.fecha)}</span>
-                        <span className={`nivel-chip ${severidadDolor(punto.nivel)}`}>
-                          {punto.nivel}
-                        </span>
-                        <span className="mu">
-                          {punto.tipo === 'reporte' ? 'Reporte' : 'Seguimiento'}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </article>
-              ))}
-            </section>
           )}
 
           <section className="card">

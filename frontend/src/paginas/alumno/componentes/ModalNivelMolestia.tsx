@@ -16,7 +16,7 @@ interface Props {
 
 /**
  * Seguimiento obligatorio: al terminar la última serie de un ejercicio con
- * molestia, el alumno registra cómo está el dolor para ver la evolución.
+ * molestia, el alumno registra cómo sigue el dolor.
  */
 export default function ModalNivelMolestia({
   molestia,
@@ -50,8 +50,8 @@ export default function ModalNivelMolestia({
         <div className="mu">Seguimiento de molestia</div>
         <h1>¿Cómo sigue el dolor?</h1>
         <p className="mu">
-          Terminaste las series de <b>{ejercicioNombre}</b>. Registrá cómo está tu molestia de{' '}
-          {molestia.zona} para que puedas ver cómo evoluciona.
+          Terminaste las series de <b>{ejercicioNombre}</b>. Registrá cómo sigue tu molestia de{' '}
+          {molestia.zona} para que tu profesor pueda ver cómo evoluciona.
         </p>
 
         <div className="card">

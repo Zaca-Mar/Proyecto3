@@ -126,20 +126,6 @@ export interface MolestiaAlumno {
   ejercicio: Ejercicio;
 }
 
-export interface PuntoEvolucionMolestia {
-  fecha: string;
-  nivel: number;
-  tipo: 'reporte' | 'seguimiento';
-}
-
-export interface EvolucionMolestia {
-  ejercicioId: number;
-  ejercicio: string;
-  zona: string;
-  ultimoNivel: number;
-  puntos: PuntoEvolucionMolestia[];
-}
-
 export interface Alumno {
   id: number;
   nombre: string;

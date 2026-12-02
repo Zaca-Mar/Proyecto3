@@ -1004,22 +1004,6 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 .leyenda-dolor .moderado { color: #f2994a; }
 .leyenda-dolor .severo { color: #eb5757; }
 
-.evolucion-lista {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-}
-.evolucion-punto {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
-  border-radius: 9px;
-  background: var(--control);
-}
-.evolucion-punto .mu { font-size: 9px; }
-
 /* ---------- progreso ---------- */
 
 .bloque-progreso { display: grid; gap: 8px; margin-top: 6px; }
