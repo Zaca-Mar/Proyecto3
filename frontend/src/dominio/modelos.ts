@@ -70,11 +70,23 @@ export interface Serie {
   rpe: number;
 }
 
+export interface SeguimientoMolestia {
+  id: number;
+  molestiaId: number;
+  alumnoId: number;
+  ejercicioId: number;
+  sesionId: number;
+  nivel: number;
+  creada: string;
+}
+
 export interface Sesion {
   id: number;
   estado: 'abierta' | 'cerrada';
+  creada: string;
   prescripto: Snapshot[];
   series: Serie[];
+  seguimientos: SeguimientoMolestia[];
 }
 
 export interface Sugerencia {
@@ -97,6 +109,7 @@ export interface MolestiaEntrenador {
   ejercicioId: number;
   zona: string;
   observacion: string;
+  nivel: number;
   leida: boolean;
   creada: string;
 }
@@ -107,6 +120,7 @@ export interface MolestiaAlumno {
   ejercicioId: number;
   zona: string;
   observacion: string;
+  nivel: number;
   leida: boolean;
   creada: string;
   ejercicio: Ejercicio;
@@ -154,6 +168,7 @@ export interface Resumen {
     ejercicio: string;
     zona: string;
     observacion: string;
+    nivel: number;
     leida: boolean;
     creada: string;
   }[];
@@ -290,6 +305,19 @@ export const BLOQUES: { valor: Bloque; titulo: string }[] = [
   { valor: 'zona_media', titulo: 'Zona media' },
   { valor: 'musculacion', titulo: 'Musculación' },
 ];
+
+export type SeveridadDolor = 'leve' | 'moderado' | 'severo';
+
+/** 1-4 leve (amarillo), 5-7 moderado (naranja), 8-10 severo (rojo). */
+export function severidadDolor(nivel: number): SeveridadDolor {
+  if (nivel <= 4) return 'leve';
+  if (nivel <= 7) return 'moderado';
+  return 'severo';
+}
+
+export function etiquetaDolor(nivel: number): string {
+  return { leve: 'Leve', moderado: 'Moderado', severo: 'Severo' }[severidadDolor(nivel)];
+}
 
 /** Compara zonas sin importar mayúsculas ni tildes ("Muñeca" === "muneca"). */
 export const normalizarZona = (zona: string) =>

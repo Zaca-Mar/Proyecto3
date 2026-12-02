@@ -1,5 +1,5 @@
 import { fechaCorta, fechaHora } from '../../../utils/formato';
-import { fmt, type Resumen } from '../../../dominio/modelos';
+import { fmt, severidadDolor, type Resumen } from '../../../dominio/modelos';
 
 interface Props {
   resumen: Resumen | null;
@@ -99,8 +99,11 @@ export default function ResumenAlumno({ resumen, cargando }: Props) {
                   {m.leida ? 'Leída' : 'Sin leer'}
                 </span>
               </div>
-              <div className="mu">
-                {m.zona} · {fechaHora(m.creada)}
+              <div className="fila" style={{ justifyContent: 'flex-start' }}>
+                <span className={`nivel-badge ${severidadDolor(m.nivel)}`}>{m.nivel}/10</span>
+                <span className="mu">
+                  {m.zona} · {fechaHora(m.creada)}
+                </span>
               </div>
               <p>“{m.observacion}”</p>
             </div>

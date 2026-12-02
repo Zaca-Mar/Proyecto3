@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { api, mensajeDeError } from '../../api/cliente';
 import { fechaHora } from '../../utils/formato';
-import type { MolestiaEntrenador } from '../../dominio/modelos';
+import { severidadDolor, type MolestiaEntrenador } from '../../dominio/modelos';
 
 interface Props {
   molestias: MolestiaEntrenador[];
@@ -112,7 +112,12 @@ export default function MolestiasPage({ molestias, onVerAlumno, onRecargar }: Pr
 
             <div className="molestia-cuerpo">
               <h2 className={m.leida ? '' : 'ambar'}>⚑ {m.ejercicio}</h2>
-              <span className="pill a">{m.zona}</span>
+              <div className="fila" style={{ justifyContent: 'flex-start' }}>
+                <span className="pill a">{m.zona}</span>
+                <span className={`nivel-badge ${severidadDolor(m.nivel)}`}>
+                  {m.nivel}/10
+                </span>
+              </div>
               <p>“{m.observacion}”</p>
             </div>
 

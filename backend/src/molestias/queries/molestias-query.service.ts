@@ -46,6 +46,7 @@ export class MolestiasQueryService {
         ejercicioId: m.ejercicioId,
         zona: m.zona,
         observacion: m.observacion,
+        nivel: m.nivel,
         leida: m.leida,
         creada: m.creada,
       }))
