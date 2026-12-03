@@ -1178,4 +1178,11 @@ button:disabled { opacity: .4; cursor: not-allowed; }
   .fila-visor { flex-direction: column; align-items: flex-start; gap: 4px; }
   .visor-datos { justify-content: flex-start; }
 }
-}
+
+.mol-alumnos { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.mol-fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: center; }
+.mol-fila svg { display: block; width: 100%; max-width: 440px; }
+.mol-fila .acciones-fila { justify-content: flex-start; margin: 0; }
+.mol-chip { display: inline-flex; align-items: center; gap: 6px; }
+.mol-punto { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+@media (max-width: 760px) { .mol-fila { grid-template-columns: 1fr; } }
