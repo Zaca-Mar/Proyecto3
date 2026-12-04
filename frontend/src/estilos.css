@@ -177,6 +177,9 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 }
 .aviso ul { margin: 6px 0 0; padding-left: 18px; }
 .aviso.inline { border-left-width: 3px; margin-top: 6px; display: grid; gap: 2px; }
+.aviso.inline.leve { border-left-color: #f2c94c; background: rgba(242, 201, 76, .10); }
+.aviso.inline.moderado { border-left-color: #f2994a; background: rgba(242, 153, 74, .10); }
+.aviso.inline.severo { border-left-color: #eb5757; background: rgba(235, 87, 87, .12); }
 .copia-aviso { display: grid; gap: 6px; }
 .copia-aviso .acciones-fila { justify-content: flex-start; margin-top: 2px; }
 
@@ -549,6 +552,25 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 .panel-resumen { display: grid; gap: 12px; }
 .plan-activo { display: grid; gap: 2px; margin-top: 10px; padding: 9px 11px; border-radius: 10px; background: var(--control); }
 
+.panel-molestias-compactas { border-color: #3a3320; }
+.molestias-compactas { display: grid; gap: 6px; margin-top: 8px; }
+.molestia-compacta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--borde);
+  border-left: 3px solid var(--borde);
+  border-radius: 9px;
+  background: #121512;
+}
+.molestia-compacta.leve { border-left-color: #f2c94c; }
+.molestia-compacta.moderado { border-left-color: #f2994a; }
+.molestia-compacta.severo { border-left-color: #eb5757; }
+.molestia-compacta .crece { display: grid; gap: 1px; min-width: 0; }
+.molestia-compacta b { font-size: 12px; }
+.molestia-compacta .mu { font-size: 10px; }
+
 .lista-molestias { display: grid; gap: 8px; margin-top: 10px; }
 .molestia-item {
   padding: 9px 10px;
@@ -598,6 +620,9 @@ button:disabled { opacity: .4; cursor: not-allowed; }
   background: #121512;
 }
 .fila-ejercicio.con-alerta { border-color: var(--ambar); background: #1b1710; }
+.fila-ejercicio.con-alerta.leve { border-color: #f2c94c; background: rgba(242, 201, 76, .08); }
+.fila-ejercicio.con-alerta.moderado { border-color: #f2994a; background: rgba(242, 153, 74, .09); }
+.fila-ejercicio.con-alerta.severo { border-color: #eb5757; background: rgba(235, 87, 87, .10); }
 .ejercicio-info { display: grid; gap: 3px; min-width: 0; }
 .ejercicio-info b { font-size: 13px; }
 .ejercicio-info .mu { font-size: 10px; }
@@ -638,6 +663,9 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 }
 .ejercicio-opcion:hover { border-color: var(--lima); }
 .ejercicio-opcion.con-alerta { border-color: #5b4517; }
+.ejercicio-opcion.con-alerta.leve { border-color: rgba(242, 201, 76, .55); background: rgba(242, 201, 76, .06); }
+.ejercicio-opcion.con-alerta.moderado { border-color: rgba(242, 153, 74, .6); background: rgba(242, 153, 74, .07); }
+.ejercicio-opcion.con-alerta.severo { border-color: rgba(235, 87, 87, .65); background: rgba(235, 87, 87, .08); }
 .ejercicio-opcion .crece { display: grid; gap: 1px; }
 .ejercicio-opcion b { font-size: 13px; }
 .ejercicio-opcion .mu { font-size: 10px; }

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
 /**
  * API simulada para ver el frontend sin MySQL ni backend.
  *
@@ -261,6 +262,7 @@ const molestias = [
     ejercicioId: 2,
     zona: 'hombro',
     observacion: 'Molestia al bajar la barra en las últimas series.',
+    nivel: 8,
     leida: false,
     creada: '2026-11-15T18:30:00.000Z',
   },
@@ -272,6 +274,7 @@ const molestias = [
     ejercicioId: 1,
     zona: 'rodilla',
     observacion: 'Siento una puntada al subir.',
+    nivel: 6,
     leida: false,
     creada: '2026-11-14T12:10:00.000Z',
   },
@@ -283,8 +286,33 @@ const molestias = [
     ejercicioId: 6,
     zona: 'codo',
     observacion: 'Leve molestia, ya estoy mejor.',
+    nivel: 3,
     leida: true,
     creada: '2026-11-10T09:00:00.000Z',
+  },
+  {
+    id: 4,
+    alumno: 'Lucas Fernández',
+    alumnoId: 3,
+    ejercicio: 'Peso muerto',
+    ejercicioId: 3,
+    zona: 'lumbar',
+    observacion: 'Tirón fuerte en la espalda baja al despegar la barra.',
+    nivel: 9,
+    leida: false,
+    creada: '2026-11-16T20:15:00.000Z',
+  },
+  {
+    id: 5,
+    alumno: 'Lucas Fernández',
+    alumnoId: 3,
+    ejercicio: 'Sentadilla con barra',
+    ejercicioId: 1,
+    zona: 'rodilla',
+    observacion: 'Molestia moderada al subir la última serie.',
+    nivel: 6,
+    leida: false,
+    creada: '2026-11-12T17:40:00.000Z',
   },
 ];
 

@@ -1,11 +1,15 @@
 import { useMemo, useState } from 'react';
 import type { Ejercicio } from '../../../dominio/modelos';
+import { normalizarZona, severidadDolor } from '../../../dominio/modelos';
+import { maxMagnitud } from '../../../dominio/magnitud';
 import { zonasQueAfecta } from '../../../dominio/lesiones';
+import type { MolestiaResumen } from './editor-plan/useEditorPlan';
 
 const bonita = (zona: string) => (zona === 'muneca' ? 'muñeca' : zona);
 
 interface Props {
   ejercicios: Ejercicio[];
+  molestias: MolestiaResumen[];
   idsConMolestia: Set<number>;
   zonasMolestia: Set<string>;
   onAgregar: (ejercicio: Ejercicio) => void;
@@ -13,6 +17,7 @@ interface Props {
 
 export default function SelectorEjercicios({
   ejercicios,
+  molestias,
   idsConMolestia,
   zonasMolestia,
   onAgregar,
@@ -41,8 +46,8 @@ export default function SelectorEjercicios({
         <span className="pill">{filtrados.length} disponibles</span>
       </div>
       <p className="mu">
-        Buscá y tocá un ejercicio para sumarlo al día activo. En naranja, los que pueden afectar una
-        molestia del alumno.
+        Buscá y tocá un ejercicio para sumarlo al día activo. Se resaltan con el color de la
+        molestia más intensa que puedan afectar.
       </p>
 
       <div className="buscador">
@@ -61,15 +66,20 @@ export default function SelectorEjercicios({
 
       <div className="lista-ejercicios">
         {filtrados.map((e) => {
+          const zonas = zonasQueAfecta(e);
           const alertaExacta = idsConMolestia.has(e.id);
-          const zonasCoincidentes = [...zonasQueAfecta(e)].filter((z) =>
-            zonasMolestia.has(z),
-          );
+          const zonasCoincidentes = [...zonas].filter((z) => zonasMolestia.has(z));
           const alertaZona = zonasCoincidentes.length > 0;
           const alerta = alertaExacta || alertaZona;
+          const nivelMaximo = maxMagnitud(
+            molestias
+              .filter((m) => m.ejercicioId === e.id || zonas.has(normalizarZona(m.zona)))
+              .map((m) => m.nivel),
+          );
+          const severidad = nivelMaximo === null ? '' : severidadDolor(nivelMaximo);
           return (
             <button
-              className={`ejercicio-opcion ${alerta ? 'con-alerta' : ''}`}
+              className={`ejercicio-opcion ${alerta ? `con-alerta ${severidad}` : ''}`}
               key={e.id}
               onClick={() => onAgregar(e)}
               title={alertaZona ? `Puede afectar: ${zonasCoincidentes.map(bonita).join(', ')}` : undefined}
@@ -94,6 +104,9 @@ export default function SelectorEjercicios({
                   )
                 )}
               </span>
+              {alerta && nivelMaximo !== null && (
+                <span className={`nivel-badge ${severidad}`}>{nivelMaximo}/10</span>
+              )}
               {alertaExacta ? (
                 <span className="pill a">⚑ Molestia</span>
               ) : alertaZona ? (
