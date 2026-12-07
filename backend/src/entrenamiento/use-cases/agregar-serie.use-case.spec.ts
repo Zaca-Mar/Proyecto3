@@ -49,4 +49,19 @@ describe('AgregarSerieUseCase', () => {
     expect(series.create).not.toHaveBeenCalled();
     expect(series.save).not.toHaveBeenCalled();
   });
+
+  it('[DEFECTO TC-40] reintentar el envío de la misma serie con clave de idempotencia no debe duplicar la persistencia', async () => {
+    const { caso, series, sesiones } = crearCaso();
+    sesiones.exigirAbierta.mockResolvedValue({
+      id: 9,
+      prescripto: [{ ejercicioId: 7 }],
+      series: [],
+    });
+    const payload = { ...dto, claveIdempotencia: 'retry-key-1' } as never;
+
+    await caso.ejecutar(1, 9, payload);
+    await caso.ejecutar(1, 9, payload);
+
+    expect(series.save).toHaveBeenCalledTimes(1);
+  });
 });

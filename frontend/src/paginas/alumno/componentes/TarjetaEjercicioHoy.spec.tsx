@@ -60,6 +60,22 @@ describe('TarjetaEjercicioHoy (TC-75)', () => {
       'href',
       'https://www.youtube.com/watch?v=abc',
     );
+    expect(screen.getByRole('link', { name: /video/i })).toHaveAttribute('target', '_blank');
+  });
+
+  it('sin link de video no renderiza el botón de video', () => {
+    render(
+      <TarjetaEjercicioHoy
+        {...props({
+          prescripto: {
+            ...prescripto,
+            ejercicio: { ...ejercicio, videoUrl: null },
+          },
+        })}
+      />,
+    );
+
+    expect(screen.queryByRole('link', { name: /video/i })).not.toBeInTheDocument();
   });
 
   it('muestra la molestia con su severidad y si fue leída', () => {

@@ -11,7 +11,12 @@ function crearCaso() {
   ];
 
   const repo = {
-    findOneBy: async ({ id }: { id: number }) => planes.find((p) => p.id === id) ?? null,
+    findOneBy: async (criterio: Partial<Plan>) =>
+      planes.find((p) =>
+        Object.entries(criterio).every(
+          ([clave, valor]) => (p as unknown as Record<string, unknown>)[clave] === valor,
+        ),
+      ) ?? null,
     update: async (criterio: Partial<Plan>, cambios: Partial<Plan>) => {
       for (const plan of planes) {
         const coincide = Object.entries(criterio).every(
@@ -28,7 +33,7 @@ function crearCaso() {
   } as unknown as Repository<Plan>;
 
   const vinculos = { exigir: jest.fn().mockResolvedValue(undefined) } as unknown as VinculosService;
-  return { caso: new AsignarPlanUseCase(repo, vinculos), planes };
+  return { caso: new AsignarPlanUseCase(repo, vinculos), planes, vinculos };
 }
 
 describe('AsignarPlanUseCase', () => {
@@ -55,6 +60,16 @@ describe('AsignarPlanUseCase', () => {
     expect(planes.find((p) => p.id === 1)?.activo).toBe(false);
     expect(planes.find((p) => p.id === 2)?.activo).toBe(true);
     expect(resultado.mensaje).toMatch(/anterior quedó inactivo/i);
+  });
+
+  it('TC-24: rechaza con Forbidden si el alumno no está vinculado al entrenador', async () => {
+    const { caso, planes, vinculos } = crearCaso();
+    (vinculos.exigir as jest.Mock).mockRejectedValueOnce(
+      new ForbiddenException('No estás vinculado con ese alumno'),
+    );
+
+    await expect(caso.ejecutar(3, 1, 99)).rejects.toBeInstanceOf(ForbiddenException);
+    expect(planes.find((p) => p.id === 1)?.activo).toBe(false);
   });
 
   it('[DEFECTO TC-24] rechaza con Forbidden un plan de otro entrenador', async () => {

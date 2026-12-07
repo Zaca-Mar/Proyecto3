@@ -50,7 +50,7 @@ describe('CrearPlanUseCase', () => {
     expect(guardados[0].activo).toBe(false);
   });
 
-  it('TC-25: crear de nuevo guarda un plan nuevo sin alterar el anterior', async () => {
+  it('TC-25: crear un plan nuevo (versión modificada) preserva intacto el plan anterior', async () => {
     const { caso, guardados } = crearCaso();
 
     const primero = await caso.ejecutar(3, dto as never);

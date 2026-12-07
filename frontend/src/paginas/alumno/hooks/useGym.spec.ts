@@ -99,4 +99,33 @@ describe('useGym (TC-67)', () => {
     expect(result.current.error).toMatch(/RPE/i);
     expect(apiMock).not.toHaveBeenCalledWith('/sesiones/1/series', expect.anything());
   });
+
+  it('con descanso 0 el temporizador no inicia', async () => {
+    const sesionSinDescanso: Sesion = {
+      ...sesion,
+      prescripto: [{ ...sesion.prescripto[0], descanso: 0 }],
+    };
+    apiMock.mockImplementation(async (ruta: string) => {
+      if (ruta === '/ejercicios') return [];
+      if (ruta === '/molestias/mias') return [];
+      if (ruta === '/sesiones/actual') return sesionSinDescanso;
+      return undefined;
+    });
+
+    const { result } = renderHook(() =>
+      useGym({ sesion: sesionSinDescanso, terminado: jest.fn() }),
+    );
+    await act(async () => {});
+
+    act(() => result.current.setRpe(8));
+    await act(async () => {
+      await result.current.guardar();
+    });
+
+    expect(result.current.resta).toBe(0);
+    act(() => {
+      jest.advanceTimersByTime(5_000);
+    });
+    expect(result.current.resta).toBe(0);
+  });
 });

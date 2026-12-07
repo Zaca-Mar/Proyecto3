@@ -57,6 +57,14 @@
     "transform": {
       "^.+\\.ts$": "ts-jest"
     },
-    "testEnvironment": "node"
+    "testEnvironment": "node",
+    "collectCoverageFrom": [
+      "**/use-cases/**/*.ts",
+      "**/queries/**/*.ts",
+      "**/dominio/**/*.ts",
+      "**/progresion/**/*.ts",
+      "**/dto/**/*.ts",
+      "!**/*.spec.ts"
+    ]
   }
 }
