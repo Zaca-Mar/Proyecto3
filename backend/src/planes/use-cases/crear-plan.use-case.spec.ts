@@ -40,6 +40,33 @@ const dto = {
 };
 
 describe('CrearPlanUseCase', () => {
+  it('TC-18: crea un plan sin alumno sin exigir vínculo y queda inactivo', async () => {
+    const { caso, guardados, vinculos } = crearCaso();
+
+    await caso.ejecutar(3, { ...dto, alumnoId: undefined } as never);
+
+    expect(vinculos.exigir).not.toHaveBeenCalled();
+    expect(guardados[0].alumnoId).toBeUndefined();
+    expect(guardados[0].activo).toBe(false);
+  });
+
+  it('TC-25: crear de nuevo guarda un plan nuevo sin alterar el anterior', async () => {
+    const { caso, guardados } = crearCaso();
+
+    const primero = await caso.ejecutar(3, dto as never);
+    const copia = await caso.ejecutar(3, dto as never);
+
+    expect(primero.plan.id).not.toBe(copia.plan.id);
+    expect(guardados).toHaveLength(2);
+    expect(guardados[0].nombre).toBe('Fuerza 3 días');
+  });
+
+  it('[DEFECTO TC-21] rechaza un plan con un ejercicio inexistente', async () => {
+    const { caso } = crearCaso([], []);
+
+    await expect(caso.ejecutar(3, dto as never)).rejects.toThrow(/ejercicio/i);
+  });
+
   it('crea el plan inactivo y ordena días y ejercicios', async () => {
     const { caso, guardados, vinculos } = crearCaso();
 
@@ -52,7 +79,7 @@ describe('CrearPlanUseCase', () => {
     expect(guardados[0].dias[0].ejercicios[0].orden).toBe(0);
   });
 
-  it('devuelve advertencias por molestias sin bloquear la creación', async () => {
+  it('TC-64: devuelve advertencias por molestias sin bloquear la creación', async () => {
     const molestia = { ejercicioId: 7, zona: 'rodilla', observacion: 'molestia' } as Molestia;
     const ejercicio = { id: 7, nombre: 'Sentadilla' } as Ejercicio;
     const { caso, guardados } = crearCaso([molestia], [ejercicio]);

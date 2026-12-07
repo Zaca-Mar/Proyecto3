@@ -1,3 +1,4 @@
+import { ForbiddenException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { Plan } from '../entities/plan.entity';
 import { VinculosService } from '../../common/services/vinculos.service';
@@ -44,5 +45,21 @@ describe('AsignarPlanUseCase', () => {
     await Promise.all([caso.ejecutar(3, 1, 7), caso.ejecutar(3, 2, 7)]);
 
     expect(planes.filter((p) => p.alumnoId === 7 && p.activo)).toHaveLength(1);
+  });
+
+  it('TC-23: al reemplazar el plan avisa que el anterior quedó inactivo', async () => {
+    const { caso, planes } = crearCaso();
+    await caso.ejecutar(3, 1, 7);
+    const resultado = await caso.ejecutar(3, 2, 7);
+
+    expect(planes.find((p) => p.id === 1)?.activo).toBe(false);
+    expect(planes.find((p) => p.id === 2)?.activo).toBe(true);
+    expect(resultado.mensaje).toMatch(/anterior quedó inactivo/i);
+  });
+
+  it('[DEFECTO TC-24] rechaza con Forbidden un plan de otro entrenador', async () => {
+    const { caso } = crearCaso();
+
+    await expect(caso.ejecutar(4, 1, 7)).rejects.toBeInstanceOf(ForbiddenException);
   });
 });

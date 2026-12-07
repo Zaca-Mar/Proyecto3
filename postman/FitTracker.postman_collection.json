@@ -1,0 +1,582 @@
+{
+  "info": {
+    "name": "FitTracker API",
+    "description": "Colección de pruebas manuales de la API de FitTracker. Orden sugerido: Auth -> Vínculos -> Catálogo -> Planes -> Entrenamiento -> Historial -> Sugerencias -> Molestias. Requiere la API levantada y una base con datos demo (ver README) o usuarios equivalentes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "emailAlumno", "value": "lucas.fernandez@email.com" },
+    { "key": "passwordAlumno", "value": "1234" },
+    { "key": "emailEntrenador", "value": "nicolas.romero@email.com" },
+    { "key": "passwordEntrenador", "value": "1234" },
+    { "key": "emailAdmin", "value": "admin@fittracker.com" },
+    { "key": "passwordAdmin", "value": "1234" },
+    { "key": "dniAlumno", "value": "41222333" },
+    { "key": "tokenAlumno", "value": "" },
+    { "key": "tokenEntrenador", "value": "" },
+    { "key": "tokenAdmin", "value": "" },
+    { "key": "alumnoId", "value": "" },
+    { "key": "ejercicioId", "value": "" },
+    { "key": "planId", "value": "" },
+    { "key": "sesionId", "value": "" },
+    { "key": "serieId", "value": "" },
+    { "key": "molestiaId", "value": "" },
+    { "key": "sugerenciaId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Registro alumno",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nuevo.alumno@email.com\",\n  \"password\": \"1234\",\n  \"nombre\": \"Nuevo\",\n  \"apellido\": \"Alumno\",\n  \"dni\": \"45999888\",\n  \"telefono\": \"3535000000\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/registro", "host": ["{{baseUrl}}"], "path": ["auth", "registro"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 o 409', () => pm.expect([201, 409]).to.include(pm.response.code));",
+                  "const j = pm.response.json();",
+                  "if (j.id) pm.collectionVariables.set('alumnoId', j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login alumno",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailAlumno}}\",\n  \"password\": \"{{passwordAlumno}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('200/201', () => pm.expect([200, 201]).to.include(pm.response.code));",
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('tokenAlumno', j.token);",
+                  "pm.collectionVariables.set('alumnoId', j.usuario.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login entrenador",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailEntrenador}}\",\n  \"password\": \"{{passwordEntrenador}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.collectionVariables.set('tokenEntrenador', j.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailAdmin}}\",\n  \"password\": \"{{passwordAdmin}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["const j = pm.response.json();", "pm.collectionVariables.set('tokenAdmin', j.token);"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Usuario actual",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": { "raw": "{{baseUrl}}/auth/yo", "host": ["{{baseUrl}}"], "path": ["auth", "yo"] }
+          }
+        },
+        {
+          "name": "Crear entrenador (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenAdmin}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"entrenador.nuevo@email.com\",\n  \"password\": \"1234\",\n  \"nombre\": \"Nuevo\",\n  \"apellido\": \"Entrenador\",\n  \"dni\": \"41999777\",\n  \"telefono\": \"3535000001\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/entrenadores", "host": ["{{baseUrl}}"], "path": ["auth", "entrenadores"] }
+          }
+        },
+        {
+          "name": "Listar entrenadores (admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }],
+            "url": { "raw": "{{baseUrl}}/auth/entrenadores", "host": ["{{baseUrl}}"], "path": ["auth", "entrenadores"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vínculos y alumnos",
+      "item": [
+        {
+          "name": "Vincular alumno por DNI",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"dni\": \"{{dniAlumno}}\"\n}" },
+            "url": { "raw": "{{baseUrl}}/vinculos", "host": ["{{baseUrl}}"], "path": ["vinculos"] }
+          }
+        },
+        {
+          "name": "Listar alumnos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" }],
+            "url": { "raw": "{{baseUrl}}/alumnos", "host": ["{{baseUrl}}"], "path": ["alumnos"] }
+          }
+        },
+        {
+          "name": "Resumen del alumno",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/alumnos/{{alumnoId}}/resumen",
+              "host": ["{{baseUrl}}"],
+              "path": ["alumnos", "{{alumnoId}}", "resumen"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catálogo",
+      "item": [
+        {
+          "name": "Listar ejercicios",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/ejercicios?q=sentadilla",
+              "host": ["{{baseUrl}}"],
+              "path": ["ejercicios"],
+              "query": [{ "key": "q", "value": "sentadilla" }]
+            }
+          }
+        },
+        {
+          "name": "Crear ejercicio",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ejercicio Postman\",\n  \"grupoMuscular\": \"Piernas\",\n  \"videoUrl\": \"https://www.youtube.com/watch?v=abc123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/ejercicios", "host": ["{{baseUrl}}"], "path": ["ejercicios"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('creado o duplicado', () => pm.expect([201, 409]).to.include(pm.response.code));",
+                  "const j = pm.response.json();",
+                  "if (j.id) pm.collectionVariables.set('ejercicioId', j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ejercicio con URL inválida (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ejercicio inválido\",\n  \"grupoMuscular\": \"Piernas\",\n  \"videoUrl\": \"no-es-url\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/ejercicios", "host": ["{{baseUrl}}"], "path": ["ejercicios"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Planes",
+      "item": [
+        {
+          "name": "Crear plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Plan Postman\",\n  \"alumnoId\": {{alumnoId}},\n  \"dias\": [\n    {\n      \"nombre\": \"Día 1\",\n      \"ejercicios\": [\n        {\n          \"ejercicioId\": {{ejercicioId}},\n          \"bloque\": \"musculacion\",\n          \"series\": 3,\n          \"repMin\": 8,\n          \"repMax\": 12,\n          \"cargaObjetivo\": 40,\n          \"descanso\": 90\n        }\n      ]\n    }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/planes", "host": ["{{baseUrl}}"], "path": ["planes"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["const j = pm.response.json();", "if (j.plan) pm.collectionVariables.set('planId', j.plan.id);"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar planes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" }],
+            "url": { "raw": "{{baseUrl}}/planes", "host": ["{{baseUrl}}"], "path": ["planes"] }
+          }
+        },
+        {
+          "name": "Detalle de plan",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" }],
+            "url": { "raw": "{{baseUrl}}/planes/{{planId}}", "host": ["{{baseUrl}}"], "path": ["planes", "{{planId}}"] }
+          }
+        },
+        {
+          "name": "Asignar plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"alumnoId\": {{alumnoId}}\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/planes/{{planId}}/asignar",
+              "host": ["{{baseUrl}}"],
+              "path": ["planes", "{{planId}}", "asignar"]
+            }
+          }
+        },
+        {
+          "name": "Plan activo del alumno",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": { "raw": "{{baseUrl}}/planes/activo", "host": ["{{baseUrl}}"], "path": ["planes", "activo"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Entrenamiento",
+      "item": [
+        {
+          "name": "Asistencia de hoy",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": { "raw": "{{baseUrl}}/asistencias/hoy", "host": ["{{baseUrl}}"], "path": ["asistencias", "hoy"] }
+          }
+        },
+        {
+          "name": "Registrar asistencia",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": { "raw": "{{baseUrl}}/asistencias", "host": ["{{baseUrl}}"], "path": ["asistencias"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('201 o 409 si ya existía', () => pm.expect([201, 409]).to.include(pm.response.code));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Iniciar sesión",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": { "raw": "{{baseUrl}}/sesiones/iniciar", "host": ["{{baseUrl}}"], "path": ["sesiones", "iniciar"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["const j = pm.response.json();", "if (j.id) pm.collectionVariables.set('sesionId', j.id);"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sesión actual",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": { "raw": "{{baseUrl}}/sesiones/actual", "host": ["{{baseUrl}}"], "path": ["sesiones", "actual"] }
+          }
+        },
+        {
+          "name": "Registrar serie",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenAlumno}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ejercicioId\": {{ejercicioId}},\n  \"carga\": 40,\n  \"repeticiones\": 12,\n  \"rpe\": 7\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/sesiones/{{sesionId}}/series",
+              "host": ["{{baseUrl}}"],
+              "path": ["sesiones", "{{sesionId}}", "series"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["const j = pm.response.json();", "if (j.id) pm.collectionVariables.set('serieId', j.id);"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar serie",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenAlumno}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"carga\": 42,\n  \"repeticiones\": 12,\n  \"rpe\": 8\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/series/{{serieId}}", "host": ["{{baseUrl}}"], "path": ["series", "{{serieId}}"] }
+          }
+        },
+        {
+          "name": "Cerrar sesión",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/sesiones/{{sesionId}}/cerrar",
+              "host": ["{{baseUrl}}"],
+              "path": ["sesiones", "{{sesionId}}", "cerrar"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Historial y estadísticas",
+      "item": [
+        {
+          "name": "Historial completo",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": { "raw": "{{baseUrl}}/historial", "host": ["{{baseUrl}}"], "path": ["historial"] }
+          }
+        },
+        {
+          "name": "Historial por ejercicio",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/historial/{{ejercicioId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["historial", "{{ejercicioId}}"]
+            }
+          }
+        },
+        {
+          "name": "Estadísticas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": { "raw": "{{baseUrl}}/estadisticas", "host": ["{{baseUrl}}"], "path": ["estadisticas"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sugerencias",
+      "item": [
+        {
+          "name": "Sugerencias del alumno",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": { "raw": "{{baseUrl}}/sugerencias", "host": ["{{baseUrl}}"], "path": ["sugerencias"] }
+          }
+        },
+        {
+          "name": "Pendientes del entrenador",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" }],
+            "url": { "raw": "{{baseUrl}}/sugerencias/pendientes", "host": ["{{baseUrl}}"], "path": ["sugerencias", "pendientes"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (Array.isArray(j) && j.length) pm.collectionVariables.set('sugerenciaId', j[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aprobar sugerencia",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"estado\": \"aprobada\"\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/sugerencias/{{sugerenciaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["sugerencias", "{{sugerenciaId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Molestias",
+      "item": [
+        {
+          "name": "Reportar molestia",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenAlumno}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ejercicioId\": {{ejercicioId}},\n  \"zona\": \"rodilla\",\n  \"observacion\": \"Molestia de prueba Postman\",\n  \"nivel\": 6\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/molestias", "host": ["{{baseUrl}}"], "path": ["molestias"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["const j = pm.response.json();", "if (j.id) pm.collectionVariables.set('molestiaId', j.id);"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mis molestias",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": { "raw": "{{baseUrl}}/molestias/mias", "host": ["{{baseUrl}}"], "path": ["molestias", "mias"] }
+          }
+        },
+        {
+          "name": "Bandeja de molestias",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" }],
+            "url": { "raw": "{{baseUrl}}/molestias", "host": ["{{baseUrl}}"], "path": ["molestias"] }
+          }
+        },
+        {
+          "name": "Marcar molestia leída",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/molestias/{{molestiaId}}/leida",
+              "host": ["{{baseUrl}}"],
+              "path": ["molestias", "{{molestiaId}}", "leida"]
+            }
+          }
+        },
+        {
+          "name": "Seguimiento de molestia",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenAlumno}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"sesionId\": {{sesionId}},\n  \"nivel\": 4\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/molestias/{{molestiaId}}/seguimiento",
+              "host": ["{{baseUrl}}"],
+              "path": ["molestias", "{{molestiaId}}", "seguimiento"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
