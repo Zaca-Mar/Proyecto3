@@ -27,10 +27,6 @@ export default function ResumenAlumno({ resumen, cargando }: Props) {
   const molestiasPorIntensidad = [...resumen.molestias].sort(
     (a, b) => b.nivel - a.nivel || Number(a.leida) - Number(b.leida),
   );
-  const molestiasOrdenadas = [...resumen.molestias].sort(
-    (a, b) => Number(a.leida) - Number(b.leida),
-  );
-  const sinLeer = resumen.molestias.filter((m) => !m.leida).length;
   const nivelMaximo = maxMagnitud(resumen.molestias.map((m) => m.nivel));
   const severidadMaxima = nivelMaximo === null ? '' : severidadDolor(nivelMaximo);
   const maxVolumen = Math.max(1, ...Object.values(resumen.volumenSemanal));
@@ -66,7 +62,7 @@ export default function ResumenAlumno({ resumen, cargando }: Props) {
                     <div className="crece">
                       <b>{m.ejercicio}</b>
                       <span className="mu">
-                        {m.zona} · {etiquetaDolor(m.nivel)}
+                        {m.zona} · {etiquetaDolor(m.nivel)} · {fechaHora(m.creada)}
                         {m.leida ? '' : ' · sin leer'}
                       </span>
                     </div>
@@ -125,37 +121,6 @@ export default function ResumenAlumno({ resumen, cargando }: Props) {
             Es un alumno nuevo: todavía no tiene sesiones. Puede armar su primer plan igual.
           </div>
         )}
-      </section>
-
-      <section className={`card ${sinLeer ? 'mol' : ''}`}>
-        <div className="fila">
-          <h2 className={sinLeer ? 'ambar' : ''}>⚑ Molestias</h2>
-          <span className={`pill ${sinLeer ? 'a' : ''}`}>
-            {sinLeer ? `${sinLeer} sin leer` : 'Al día'}
-          </span>
-        </div>
-        {molestiasOrdenadas.length === 0 && (
-          <p className="mu">Sin molestias reportadas por este alumno.</p>
-        )}
-        <div className="lista-molestias">
-          {molestiasOrdenadas.map((m) => (
-            <div className={`molestia-item ${m.leida ? '' : 'sin-leer'}`} key={m.id}>
-              <div className="fila">
-                <b className={m.leida ? '' : 'ambar'}>{m.ejercicio}</b>
-                <span className={`pill ${m.leida ? '' : 'a'}`}>
-                  {m.leida ? 'Leída' : 'Sin leer'}
-                </span>
-              </div>
-              <div className="fila" style={{ justifyContent: 'flex-start' }}>
-                <span className={`nivel-badge ${severidadDolor(m.nivel)}`}>{m.nivel}/10</span>
-                <span className="mu">
-                  {m.zona} · {fechaHora(m.creada)}
-                </span>
-              </div>
-              <p>“{m.observacion}”</p>
-            </div>
-          ))}
-        </div>
       </section>
 
       <section className="card">
