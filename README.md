@@ -572,21 +572,31 @@ La API no tiene prefijo global: las rutas se montan directo sobre la URL base. E
 
 ```bash
 cd backend
-yarn test
+yarn test                  # unitarias
+yarn test:int              # integración contra MySQL (backend/.env.test)
+yarn test:int:perf         # rendimiento con 10.000 series
+yarn test:cov              # cobertura de unitarias
 yarn build
 yarn lint
 
 cd ../frontend
+yarn test                  # Jest + React Testing Library
+yarn test:coverage
 yarn build
 yarn lint
 ```
 
-El backend incluye tests de:
+Las pruebas de integración usan `backend/test/jest-int.json`, limpian la base `fittracker_test` con `synchronize(true)` y requieren MySQL en el puerto configurado en `backend/.env.test` (el `docker-compose` local usa `3307`). Los tests marcados `[DEFECTO TC-xx]` fallan a propósito: cada uno documenta una diferencia entre la especificación y la implementación.
+
+El detalle de casos, defectos y cobertura está en `INFORME_PRUEBAS.txt`. La colección manual de la API está en `postman/FitTracker.postman_collection.json` (con su environment).
+
+El backend incluye, entre otros, tests de:
 
 - `backend/src/progresion/engine.spec.ts`: tabla de casos del motor de doble progresión.
 - `backend/src/planes/dominio/advertencias.spec.ts`: advertencias por ejercicio y por zona.
 - `backend/src/planes/use-cases/asignar-plan.use-case.spec.ts`: activación de planes.
 - `backend/src/planes/use-cases/crear-plan.use-case.spec.ts`: creación y advertencias.
+- `backend/test/integration/*.int-spec.ts`: auth, flujo completo de entrenamiento, errores/permisos y rendimiento.
 
 El build del frontend corre `tsc -b` y Vite. Para probar el build de producción localmente:
 

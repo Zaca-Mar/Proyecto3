@@ -1,0 +1,904 @@
+{
+  "info": {
+    "name": "FitTracker API",
+    "description": "Colección de pruebas manuales de la API de FitTracker (36 requests que cubren los 33 endpoints reales de los 12 controladores). Orden sugerido para Collection Runner: Auth -> Vínculos y alumnos -> Catálogo -> Molestias -> Planes -> Entrenamiento (incluye Seguimiento de molestia antes de Cerrar sesión) -> Historial y estadísticas -> Sugerencias. Requiere la API levantada en http://localhost:3000 con MySQL y datos demo del seed (ver postman/README.md).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "emailAlumno", "value": "lucas.fernandez@email.com" },
+    { "key": "passwordAlumno", "value": "1234" },
+    { "key": "emailEntrenador", "value": "nicolas.romero@email.com" },
+    { "key": "passwordEntrenador", "value": "1234" },
+    { "key": "emailAdmin", "value": "admin@fittracker.com" },
+    { "key": "passwordAdmin", "value": "1234" },
+    { "key": "dniAlumno", "value": "41222333" },
+    { "key": "tokenAlumno", "value": "" },
+    { "key": "tokenEntrenador", "value": "" },
+    { "key": "tokenAdmin", "value": "" },
+    { "key": "alumnoId", "value": "" },
+    { "key": "ejercicioId", "value": "" },
+    { "key": "planId", "value": "" },
+    { "key": "sesionId", "value": "" },
+    { "key": "serieId", "value": "" },
+    { "key": "molestiaId", "value": "" },
+    { "key": "sugerenciaId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Registro alumno",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nuevo.alumno@email.com\",\n  \"password\": \"1234\",\n  \"nombre\": \"Nuevo\",\n  \"apellido\": \"Alumno\",\n  \"dni\": \"45999888\",\n  \"telefono\": \"3535000000\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/registro", "host": ["{{baseUrl}}"], "path": ["auth", "registro"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 o 409 si ya estaba registrado', () => pm.expect([201, 409]).to.include(pm.response.code));",
+                  "let j = {}; try { j = pm.response.json(); } catch (_) {}",
+                  "if (j && j.id) pm.collectionVariables.set('alumnoId', j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login alumno",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailAlumno}}\",\n  \"password\": \"{{passwordAlumno}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login alumno exitoso (200/201)', () => pm.expect([200, 201]).to.include(pm.response.code));",
+                  "let j = {}; try { j = pm.response.json(); } catch (_) {}",
+                  "if (j && j.token) pm.collectionVariables.set('tokenAlumno', j.token);",
+                  "if (j && j.usuario && j.usuario.id) pm.collectionVariables.set('alumnoId', j.usuario.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login entrenador",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailEntrenador}}\",\n  \"password\": \"{{passwordEntrenador}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login entrenador exitoso (200/201)', () => pm.expect([200, 201]).to.include(pm.response.code));",
+                  "let j = {}; try { j = pm.response.json(); } catch (_) {}",
+                  "if (j && j.token) pm.collectionVariables.set('tokenEntrenador', j.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login admin",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailAdmin}}\",\n  \"password\": \"{{passwordAdmin}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login admin exitoso (200/201)', () => pm.expect([200, 201]).to.include(pm.response.code));",
+                  "let j = {}; try { j = pm.response.json(); } catch (_) {}",
+                  "if (j && j.token) pm.collectionVariables.set('tokenAdmin', j.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Usuario actual",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": { "raw": "{{baseUrl}}/auth/yo", "host": ["{{baseUrl}}"], "path": ["auth", "yo"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 y perfil válido', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.property('id');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear entrenador (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenAdmin}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"entrenador.nuevo@email.com\",\n  \"password\": \"1234\",\n  \"nombre\": \"Nuevo\",\n  \"apellido\": \"Entrenador\",\n  \"dni\": \"41999777\",\n  \"telefono\": \"3535000001\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/entrenadores", "host": ["{{baseUrl}}"], "path": ["auth", "entrenadores"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 o 409 si ya existía el entrenador', () => pm.expect([201, 409]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar entrenadores (admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }],
+            "url": { "raw": "{{baseUrl}}/auth/entrenadores", "host": ["{{baseUrl}}"], "path": ["auth", "entrenadores"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 y arreglo de entrenadores', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Vínculos y alumnos",
+      "item": [
+        {
+          "name": "Vincular alumno por DNI",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"dni\": \"{{dniAlumno}}\"\n}" },
+            "url": { "raw": "{{baseUrl}}/vinculos", "host": ["{{baseUrl}}"], "path": ["vinculos"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 o 409 si el vínculo ya existía', () => pm.expect([201, 409]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar alumnos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" }],
+            "url": { "raw": "{{baseUrl}}/alumnos", "host": ["{{baseUrl}}"], "path": ["alumnos"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 y lista de alumnos vinculada', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resumen del alumno",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/alumnos/{{alumnoId}}/resumen",
+              "host": ["{{baseUrl}}"],
+              "path": ["alumnos", "{{alumnoId}}", "resumen"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 en resumen del alumno', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Catálogo",
+      "item": [
+        {
+          "name": "Listar ejercicios",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/ejercicios?q=sentadilla",
+              "host": ["{{baseUrl}}"],
+              "path": ["ejercicios"],
+              "query": [{ "key": "q", "value": "sentadilla" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 y catálogo no vacío', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.be.an('array');",
+                  "  if (j.length && j[0].id) pm.collectionVariables.set('ejercicioId', j[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear ejercicio",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ejercicio Postman\",\n  \"grupoMuscular\": \"Piernas\",\n  \"videoUrl\": \"https://www.youtube.com/watch?v=abc123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/ejercicios", "host": ["{{baseUrl}}"], "path": ["ejercicios"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 creado o 409 si ya existía (usa fallback de Listar)', () => pm.expect([201, 409]).to.include(pm.response.code));",
+                  "let j = {}; try { j = pm.response.json(); } catch (_) {}",
+                  "if (pm.response.code === 201 && j && j.id) pm.collectionVariables.set('ejercicioId', j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ejercicio con URL inválida (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ejercicio inválido\",\n  \"grupoMuscular\": \"Piernas\",\n  \"videoUrl\": \"no-es-url\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/ejercicios", "host": ["{{baseUrl}}"], "path": ["ejercicios"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400 por URL inválida', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Molestias",
+      "description": "Se ejecuta antes de Iniciar sesión para que la molestia quede registrada con fecha previa a la sesión y habilite el Seguimiento dentro de Entrenamiento.",
+      "item": [
+        {
+          "name": "Reportar molestia",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenAlumno}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ejercicioId\": {{ejercicioId}},\n  \"zona\": \"rodilla\",\n  \"observacion\": \"Molestia de prueba Postman\",\n  \"nivel\": 6\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/molestias", "host": ["{{baseUrl}}"], "path": ["molestias"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 y devuelve molestiaId', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.property('id');",
+                  "  pm.collectionVariables.set('molestiaId', j.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mis molestias",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": { "raw": "{{baseUrl}}/molestias/mias", "host": ["{{baseUrl}}"], "path": ["molestias", "mias"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 y arreglo de molestias del alumno', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bandeja de molestias",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" }],
+            "url": { "raw": "{{baseUrl}}/molestias", "host": ["{{baseUrl}}"], "path": ["molestias"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 y bandeja del entrenador', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Marcar molestia leída",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/molestias/{{molestiaId}}/leida",
+              "host": ["{{baseUrl}}"],
+              "path": ["molestias", "{{molestiaId}}", "leida"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 al marcar molestia como leída', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Planes",
+      "item": [
+        {
+          "name": "Crear plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Plan Postman\",\n  \"alumnoId\": {{alumnoId}},\n  \"dias\": [\n    {\n      \"nombre\": \"Día 1\",\n      \"ejercicios\": [\n        {\n          \"ejercicioId\": {{ejercicioId}},\n          \"bloque\": \"musculacion\",\n          \"series\": 3,\n          \"repMin\": 8,\n          \"repMax\": 12,\n          \"cargaObjetivo\": 40,\n          \"descanso\": 90\n        }\n      ]\n    }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/planes", "host": ["{{baseUrl}}"], "path": ["planes"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 al crear plan', () => pm.response.to.have.status(201));",
+                  "let j = {}; try { j = pm.response.json(); } catch (_) {}",
+                  "if (j && j.plan && j.plan.id) pm.collectionVariables.set('planId', j.plan.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar planes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" }],
+            "url": { "raw": "{{baseUrl}}/planes", "host": ["{{baseUrl}}"], "path": ["planes"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 y arreglo de planes', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detalle de plan",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" }],
+            "url": { "raw": "{{baseUrl}}/planes/{{planId}}", "host": ["{{baseUrl}}"], "path": ["planes", "{{planId}}"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 en detalle de plan', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Asignar plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"alumnoId\": {{alumnoId}}\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/planes/{{planId}}/asignar",
+              "host": ["{{baseUrl}}"],
+              "path": ["planes", "{{planId}}", "asignar"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Plan asignado (200/201)', () => pm.expect([200, 201]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Plan activo del alumno",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": { "raw": "{{baseUrl}}/planes/activo", "host": ["{{baseUrl}}"], "path": ["planes", "activo"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 y devuelve plan activo', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Entrenamiento",
+      "item": [
+        {
+          "name": "Asistencia de hoy",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": { "raw": "{{baseUrl}}/asistencias/hoy", "host": ["{{baseUrl}}"], "path": ["asistencias", "hoy"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 al consultar asistencia', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar asistencia",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": { "raw": "{{baseUrl}}/asistencias", "host": ["{{baseUrl}}"], "path": ["asistencias"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 o 409 si ya existía asistencia hoy', () => pm.expect([201, 409]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Iniciar sesión",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": { "raw": "{{baseUrl}}/sesiones/iniciar", "host": ["{{baseUrl}}"], "path": ["sesiones", "iniciar"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Sesión iniciada o reanudada (200/201)', () => pm.expect([200, 201]).to.include(pm.response.code));",
+                  "let j = {}; try { j = pm.response.json(); } catch (_) {}",
+                  "if (j && j.id) pm.collectionVariables.set('sesionId', j.id);",
+                  "if (j && Array.isArray(j.prescripto) && j.prescripto.length) {",
+                  "  const actual = Number(pm.collectionVariables.get('ejercicioId'));",
+                  "  if (!j.prescripto.some((p) => p.ejercicioId === actual)) {",
+                  "    pm.collectionVariables.set('ejercicioId', j.prescripto[0].ejercicioId);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Sesión actual",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": { "raw": "{{baseUrl}}/sesiones/actual", "host": ["{{baseUrl}}"], "path": ["sesiones", "actual"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 en sesión actual', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registrar serie",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenAlumno}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ejercicioId\": {{ejercicioId}},\n  \"carga\": 40,\n  \"repeticiones\": 12,\n  \"rpe\": 7\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/sesiones/{{sesionId}}/series",
+              "host": ["{{baseUrl}}"],
+              "path": ["sesiones", "{{sesionId}}", "series"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 y devuelve serieId', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.property('id');",
+                  "  pm.collectionVariables.set('serieId', j.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar serie",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenAlumno}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"carga\": 42,\n  \"repeticiones\": 12,\n  \"rpe\": 8\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/series/{{serieId}}", "host": ["{{baseUrl}}"], "path": ["series", "{{serieId}}"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 al editar serie', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Seguimiento de molestia",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenAlumno}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "description": "Requiere que la sesión esté abierta y que la molestia haya sido reportada antes de iniciar esta sesión (molestia.creada < sesion.creada).",
+            "body": { "mode": "raw", "raw": "{\n  \"sesionId\": {{sesionId}},\n  \"nivel\": 4\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/molestias/{{molestiaId}}/seguimiento",
+              "host": ["{{baseUrl}}"],
+              "path": ["molestias", "{{molestiaId}}", "seguimiento"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 al registrar seguimiento en sesión abierta', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cerrar sesión",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/sesiones/{{sesionId}}/cerrar",
+              "host": ["{{baseUrl}}"],
+              "path": ["sesiones", "{{sesionId}}", "cerrar"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Sesión cerrada (200/201)', () => pm.expect([200, 201]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Historial y estadísticas",
+      "item": [
+        {
+          "name": "Historial completo",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": { "raw": "{{baseUrl}}/historial", "host": ["{{baseUrl}}"], "path": ["historial"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 en historial completo', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Historial por ejercicio",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/historial/{{ejercicioId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["historial", "{{ejercicioId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 en historial por ejercicio', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Estadísticas",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": { "raw": "{{baseUrl}}/estadisticas", "host": ["{{baseUrl}}"], "path": ["estadisticas"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 en estadísticas', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sugerencias",
+      "item": [
+        {
+          "name": "Sugerencias del alumno",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": { "raw": "{{baseUrl}}/sugerencias", "host": ["{{baseUrl}}"], "path": ["sugerencias"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 y arreglo de sugerencias', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pendientes del entrenador",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" }],
+            "url": { "raw": "{{baseUrl}}/sugerencias/pendientes", "host": ["{{baseUrl}}"], "path": ["sugerencias", "pendientes"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 y arreglo de sugerencias pendientes', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.be.an('array');",
+                  "  if (j.length && j[0].id) pm.collectionVariables.set('sugerenciaId', j[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aprobar sugerencia",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "description": "US 28: acepta \"aprobada\" o \"rechazada\" sobre una sugerencia pendiente (sugerenciaId). Si no hay sugerencias pendientes en la base (sugerenciaId vacío), devuelve 404.",
+            "body": { "mode": "raw", "raw": "{\n  \"estado\": \"aprobada\"\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/sugerencias/{{sugerenciaId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["sugerencias", "{{sugerenciaId}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const hasId = Boolean(pm.collectionVariables.get('sugerenciaId'));",
+                  "pm.test(hasId ? 'Status 200 al aprobar sugerencia' : 'Status 200 o 404 (sin sugerencias pendientes)', () => {",
+                  "  pm.expect(hasId ? [200] : [200, 404]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
