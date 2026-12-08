@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/planes/{{planId}}/asignar"
+method: POST
+headers:
+  Authorization: Bearer {{tokenEntrenador}}
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "alumnoId": {{alumnoId}}
+    }
+order: 4000

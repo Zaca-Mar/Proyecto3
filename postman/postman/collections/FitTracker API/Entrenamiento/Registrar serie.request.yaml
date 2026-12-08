@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/sesiones/{{sesionId}}/series"
+method: POST
+headers:
+  Authorization: Bearer {{tokenAlumno}}
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "ejercicioId": {{ejercicioId}},
+      "carga": 40,
+      "repeticiones": 12,
+      "rpe": 7
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const j = pm.response.json();
+      if (j.id) pm.collectionVariables.set('serieId', j.id);
+    language: text/javascript
+order: 5000

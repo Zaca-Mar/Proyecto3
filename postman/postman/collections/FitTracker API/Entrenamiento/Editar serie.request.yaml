@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/series/{{serieId}}"
+method: PATCH
+headers:
+  Authorization: Bearer {{tokenAlumno}}
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "carga": 42,
+      "repeticiones": 12,
+      "rpe": 8
+    }
+order: 6000

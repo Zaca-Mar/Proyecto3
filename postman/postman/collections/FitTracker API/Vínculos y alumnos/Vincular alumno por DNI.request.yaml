@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/vinculos"
+method: POST
+headers:
+  Authorization: Bearer {{tokenEntrenador}}
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "dni": "{{dniAlumno}}"
+    }
+order: 1000

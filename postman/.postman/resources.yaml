@@ -1,0 +1,14 @@
+# Use this workspace to collaborate
+workspace:
+  id: c09d66fe-7055-44d4-850b-9c59c38a76a3
+
+localResources:
+  collections:
+    - ../FitTracker.postman_collection.json
+  environments: []
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/FitTracker API: ab35f3ef-5787-46e8-bdff-160b5bd89c1a

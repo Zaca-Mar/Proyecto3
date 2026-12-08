@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/sesiones/actual"
+method: GET
+headers:
+  Authorization: Bearer {{tokenAlumno}}
+order: 4000

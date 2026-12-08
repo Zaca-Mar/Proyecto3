@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/molestias/{{molestiaId}}/seguimiento"
+method: POST
+headers:
+  Authorization: Bearer {{tokenAlumno}}
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "sesionId": {{sesionId}},
+      "nivel": 4
+    }
+order: 5000

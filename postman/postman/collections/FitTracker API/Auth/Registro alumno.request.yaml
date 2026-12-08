@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/auth/registro"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "email": "nuevo.alumno@email.com",
+      "password": "1234",
+      "nombre": "Nuevo",
+      "apellido": "Alumno",
+      "dni": "45999888",
+      "telefono": "3535000000"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('201 o 409', () => pm.expect([201, 409]).to.include(pm.response.code));
+      const j = pm.response.json();
+      if (j.id) pm.collectionVariables.set('alumnoId', j.id);
+    language: text/javascript
+order: 1000

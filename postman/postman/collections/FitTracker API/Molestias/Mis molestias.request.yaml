@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/molestias/mias"
+method: GET
+headers:
+  Authorization: Bearer {{tokenAlumno}}
+order: 2000

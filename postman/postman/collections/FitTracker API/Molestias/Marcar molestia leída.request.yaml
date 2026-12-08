@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/molestias/{{molestiaId}}/leida"
+method: PATCH
+headers:
+  Authorization: Bearer {{tokenEntrenador}}
+order: 4000

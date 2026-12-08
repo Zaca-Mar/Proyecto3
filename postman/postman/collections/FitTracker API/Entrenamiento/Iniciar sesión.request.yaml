@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/sesiones/iniciar"
+method: POST
+headers:
+  Authorization: Bearer {{tokenAlumno}}
+scripts:
+  - type: afterResponse
+    code: |-
+      const j = pm.response.json();
+      if (j.id) pm.collectionVariables.set('sesionId', j.id);
+    language: text/javascript
+order: 3000
