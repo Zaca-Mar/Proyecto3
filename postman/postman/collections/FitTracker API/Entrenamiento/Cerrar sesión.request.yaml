@@ -1,6 +1,0 @@
-$kind: http-request
-url: "{{baseUrl}}/sesiones/{{sesionId}}/cerrar"
-method: POST
-headers:
-  Authorization: Bearer {{tokenAlumno}}
-order: 7000

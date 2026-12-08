@@ -1,6 +1,0 @@
-$kind: http-request
-url: "{{baseUrl}}/planes/activo"
-method: GET
-headers:
-  Authorization: Bearer {{tokenAlumno}}
-order: 5000

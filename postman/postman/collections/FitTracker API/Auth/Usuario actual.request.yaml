@@ -1,6 +1,0 @@
-$kind: http-request
-url: "{{baseUrl}}/auth/yo"
-method: GET
-headers:
-  Authorization: Bearer {{tokenAlumno}}
-order: 5000

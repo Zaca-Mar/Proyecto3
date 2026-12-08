@@ -1,8 +1,0 @@
-$kind: http-request
-url: "{{baseUrl}}/ejercicios?q=sentadilla"
-method: GET
-headers:
-  Authorization: Bearer {{tokenAlumno}}
-queryParams:
-  q: sentadilla
-order: 1000

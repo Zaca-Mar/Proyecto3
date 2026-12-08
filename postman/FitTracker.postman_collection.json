@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "FitTracker API",
-    "description": "Colección de pruebas manuales de la API de FitTracker. Orden sugerido: Auth -> Vínculos -> Catálogo -> Planes -> Entrenamiento -> Historial -> Sugerencias -> Molestias. Requiere la API levantada y una base con datos demo (ver README) o usuarios equivalentes.",
+    "description": "Colección de pruebas manuales de la API de FitTracker (36 requests que cubren los 33 endpoints reales de los 12 controladores). Orden sugerido para Collection Runner: Auth -> Vínculos y alumnos -> Catálogo -> Molestias -> Planes -> Entrenamiento (incluye Seguimiento de molestia antes de Cerrar sesión) -> Historial y estadísticas -> Sugerencias. Requiere la API levantada en http://localhost:3000 con MySQL y datos demo del seed (ver postman/README.md).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -44,9 +44,9 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('201 o 409', () => pm.expect([201, 409]).to.include(pm.response.code));",
-                  "const j = pm.response.json();",
-                  "if (j.id) pm.collectionVariables.set('alumnoId', j.id);"
+                  "pm.test('201 o 409 si ya estaba registrado', () => pm.expect([201, 409]).to.include(pm.response.code));",
+                  "let j = {}; try { j = pm.response.json(); } catch (_) {}",
+                  "if (j && j.id) pm.collectionVariables.set('alumnoId', j.id);"
                 ]
               }
             }
@@ -68,10 +68,10 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('200/201', () => pm.expect([200, 201]).to.include(pm.response.code));",
-                  "const j = pm.response.json();",
-                  "pm.collectionVariables.set('tokenAlumno', j.token);",
-                  "pm.collectionVariables.set('alumnoId', j.usuario.id);"
+                  "pm.test('Login alumno exitoso (200/201)', () => pm.expect([200, 201]).to.include(pm.response.code));",
+                  "let j = {}; try { j = pm.response.json(); } catch (_) {}",
+                  "if (j && j.token) pm.collectionVariables.set('tokenAlumno', j.token);",
+                  "if (j && j.usuario && j.usuario.id) pm.collectionVariables.set('alumnoId', j.usuario.id);"
                 ]
               }
             }
@@ -93,8 +93,9 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "const j = pm.response.json();",
-                  "pm.collectionVariables.set('tokenEntrenador', j.token);"
+                  "pm.test('Login entrenador exitoso (200/201)', () => pm.expect([200, 201]).to.include(pm.response.code));",
+                  "let j = {}; try { j = pm.response.json(); } catch (_) {}",
+                  "if (j && j.token) pm.collectionVariables.set('tokenEntrenador', j.token);"
                 ]
               }
             }
@@ -115,7 +116,11 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["const j = pm.response.json();", "pm.collectionVariables.set('tokenAdmin', j.token);"]
+                "exec": [
+                  "pm.test('Login admin exitoso (200/201)', () => pm.expect([200, 201]).to.include(pm.response.code));",
+                  "let j = {}; try { j = pm.response.json(); } catch (_) {}",
+                  "if (j && j.token) pm.collectionVariables.set('tokenAdmin', j.token);"
+                ]
               }
             }
           ]
@@ -126,7 +131,21 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
             "url": { "raw": "{{baseUrl}}/auth/yo", "host": ["{{baseUrl}}"], "path": ["auth", "yo"] }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 y perfil válido', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.property('id');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Crear entrenador (admin)",
@@ -141,7 +160,17 @@
               "raw": "{\n  \"email\": \"entrenador.nuevo@email.com\",\n  \"password\": \"1234\",\n  \"nombre\": \"Nuevo\",\n  \"apellido\": \"Entrenador\",\n  \"dni\": \"41999777\",\n  \"telefono\": \"3535000001\"\n}"
             },
             "url": { "raw": "{{baseUrl}}/auth/entrenadores", "host": ["{{baseUrl}}"], "path": ["auth", "entrenadores"] }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 o 409 si ya existía el entrenador', () => pm.expect([201, 409]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Listar entrenadores (admin)",
@@ -149,7 +178,20 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{tokenAdmin}}" }],
             "url": { "raw": "{{baseUrl}}/auth/entrenadores", "host": ["{{baseUrl}}"], "path": ["auth", "entrenadores"] }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 y arreglo de entrenadores', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -166,7 +208,17 @@
             ],
             "body": { "mode": "raw", "raw": "{\n  \"dni\": \"{{dniAlumno}}\"\n}" },
             "url": { "raw": "{{baseUrl}}/vinculos", "host": ["{{baseUrl}}"], "path": ["vinculos"] }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('201 o 409 si el vínculo ya existía', () => pm.expect([201, 409]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Listar alumnos",
@@ -174,7 +226,20 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" }],
             "url": { "raw": "{{baseUrl}}/alumnos", "host": ["{{baseUrl}}"], "path": ["alumnos"] }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 y lista de alumnos vinculada', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Resumen del alumno",
@@ -186,7 +251,17 @@
               "host": ["{{baseUrl}}"],
               "path": ["alumnos", "{{alumnoId}}", "resumen"]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 en resumen del alumno', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -204,7 +279,22 @@
               "path": ["ejercicios"],
               "query": [{ "key": "q", "value": "sentadilla" }]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 y catálogo no vacío', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.be.an('array');",
+                  "  if (j.length && j[0].id) pm.collectionVariables.set('ejercicioId', j[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Crear ejercicio",
@@ -225,9 +315,9 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('creado o duplicado', () => pm.expect([201, 409]).to.include(pm.response.code));",
-                  "const j = pm.response.json();",
-                  "if (j.id) pm.collectionVariables.set('ejercicioId', j.id);"
+                  "pm.test('201 creado o 409 si ya existía (usa fallback de Listar)', () => pm.expect([201, 409]).to.include(pm.response.code));",
+                  "let j = {}; try { j = pm.response.json(); } catch (_) {}",
+                  "if (pm.response.code === 201 && j && j.id) pm.collectionVariables.set('ejercicioId', j.id);"
                 ]
               }
             }
@@ -246,7 +336,117 @@
               "raw": "{\n  \"nombre\": \"Ejercicio inválido\",\n  \"grupoMuscular\": \"Piernas\",\n  \"videoUrl\": \"no-es-url\"\n}"
             },
             "url": { "raw": "{{baseUrl}}/ejercicios", "host": ["{{baseUrl}}"], "path": ["ejercicios"] }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400 por URL inválida', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Molestias",
+      "description": "Se ejecuta antes de Iniciar sesión para que la molestia quede registrada con fecha previa a la sesión y habilite el Seguimiento dentro de Entrenamiento.",
+      "item": [
+        {
+          "name": "Reportar molestia",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenAlumno}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ejercicioId\": {{ejercicioId}},\n  \"zona\": \"rodilla\",\n  \"observacion\": \"Molestia de prueba Postman\",\n  \"nivel\": 6\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/molestias", "host": ["{{baseUrl}}"], "path": ["molestias"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 y devuelve molestiaId', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.property('id');",
+                  "  pm.collectionVariables.set('molestiaId', j.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mis molestias",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
+            "url": { "raw": "{{baseUrl}}/molestias/mias", "host": ["{{baseUrl}}"], "path": ["molestias", "mias"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 y arreglo de molestias del alumno', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bandeja de molestias",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" }],
+            "url": { "raw": "{{baseUrl}}/molestias", "host": ["{{baseUrl}}"], "path": ["molestias"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 y bandeja del entrenador', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Marcar molestia leída",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/molestias/{{molestiaId}}/leida",
+              "host": ["{{baseUrl}}"],
+              "path": ["molestias", "{{molestiaId}}", "leida"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 al marcar molestia como leída', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -271,7 +471,11 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["const j = pm.response.json();", "if (j.plan) pm.collectionVariables.set('planId', j.plan.id);"]
+                "exec": [
+                  "pm.test('Status 201 al crear plan', () => pm.response.to.have.status(201));",
+                  "let j = {}; try { j = pm.response.json(); } catch (_) {}",
+                  "if (j && j.plan && j.plan.id) pm.collectionVariables.set('planId', j.plan.id);"
+                ]
               }
             }
           ]
@@ -282,7 +486,20 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" }],
             "url": { "raw": "{{baseUrl}}/planes", "host": ["{{baseUrl}}"], "path": ["planes"] }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 y arreglo de planes', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Detalle de plan",
@@ -290,7 +507,17 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" }],
             "url": { "raw": "{{baseUrl}}/planes/{{planId}}", "host": ["{{baseUrl}}"], "path": ["planes", "{{planId}}"] }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 en detalle de plan', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Asignar plan",
@@ -306,7 +533,17 @@
               "host": ["{{baseUrl}}"],
               "path": ["planes", "{{planId}}", "asignar"]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Plan asignado (200/201)', () => pm.expect([200, 201]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Plan activo del alumno",
@@ -314,7 +551,17 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
             "url": { "raw": "{{baseUrl}}/planes/activo", "host": ["{{baseUrl}}"], "path": ["planes", "activo"] }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 y devuelve plan activo', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -327,7 +574,17 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
             "url": { "raw": "{{baseUrl}}/asistencias/hoy", "host": ["{{baseUrl}}"], "path": ["asistencias", "hoy"] }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 al consultar asistencia', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Registrar asistencia",
@@ -340,7 +597,9 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["pm.test('201 o 409 si ya existía', () => pm.expect([201, 409]).to.include(pm.response.code));"]
+                "exec": [
+                  "pm.test('201 o 409 si ya existía asistencia hoy', () => pm.expect([201, 409]).to.include(pm.response.code));"
+                ]
               }
             }
           ]
@@ -356,7 +615,17 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["const j = pm.response.json();", "if (j.id) pm.collectionVariables.set('sesionId', j.id);"]
+                "exec": [
+                  "pm.test('Sesión iniciada o reanudada (200/201)', () => pm.expect([200, 201]).to.include(pm.response.code));",
+                  "let j = {}; try { j = pm.response.json(); } catch (_) {}",
+                  "if (j && j.id) pm.collectionVariables.set('sesionId', j.id);",
+                  "if (j && Array.isArray(j.prescripto) && j.prescripto.length) {",
+                  "  const actual = Number(pm.collectionVariables.get('ejercicioId'));",
+                  "  if (!j.prescripto.some((p) => p.ejercicioId === actual)) {",
+                  "    pm.collectionVariables.set('ejercicioId', j.prescripto[0].ejercicioId);",
+                  "  }",
+                  "}"
+                ]
               }
             }
           ]
@@ -367,7 +636,17 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
             "url": { "raw": "{{baseUrl}}/sesiones/actual", "host": ["{{baseUrl}}"], "path": ["sesiones", "actual"] }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 en sesión actual', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Registrar serie",
@@ -391,7 +670,14 @@
             {
               "listen": "test",
               "script": {
-                "exec": ["const j = pm.response.json();", "if (j.id) pm.collectionVariables.set('serieId', j.id);"]
+                "exec": [
+                  "pm.test('Status 201 y devuelve serieId', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.property('id');",
+                  "  pm.collectionVariables.set('serieId', j.id);",
+                  "});"
+                ]
               }
             }
           ]
@@ -409,7 +695,44 @@
               "raw": "{\n  \"carga\": 42,\n  \"repeticiones\": 12,\n  \"rpe\": 8\n}"
             },
             "url": { "raw": "{{baseUrl}}/series/{{serieId}}", "host": ["{{baseUrl}}"], "path": ["series", "{{serieId}}"] }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 al editar serie', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Seguimiento de molestia",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{tokenAlumno}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "description": "Requiere que la sesión esté abierta y que la molestia haya sido reportada antes de iniciar esta sesión (molestia.creada < sesion.creada).",
+            "body": { "mode": "raw", "raw": "{\n  \"sesionId\": {{sesionId}},\n  \"nivel\": 4\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/molestias/{{molestiaId}}/seguimiento",
+              "host": ["{{baseUrl}}"],
+              "path": ["molestias", "{{molestiaId}}", "seguimiento"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201 al registrar seguimiento en sesión abierta', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Cerrar sesión",
@@ -421,7 +744,17 @@
               "host": ["{{baseUrl}}"],
               "path": ["sesiones", "{{sesionId}}", "cerrar"]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Sesión cerrada (200/201)', () => pm.expect([200, 201]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -434,7 +767,17 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
             "url": { "raw": "{{baseUrl}}/historial", "host": ["{{baseUrl}}"], "path": ["historial"] }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 en historial completo', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Historial por ejercicio",
@@ -446,7 +789,17 @@
               "host": ["{{baseUrl}}"],
               "path": ["historial", "{{ejercicioId}}"]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 en historial por ejercicio', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Estadísticas",
@@ -454,7 +807,17 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
             "url": { "raw": "{{baseUrl}}/estadisticas", "host": ["{{baseUrl}}"], "path": ["estadisticas"] }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 en estadísticas', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -467,7 +830,20 @@
             "method": "GET",
             "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
             "url": { "raw": "{{baseUrl}}/sugerencias", "host": ["{{baseUrl}}"], "path": ["sugerencias"] }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 y arreglo de sugerencias', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Pendientes del entrenador",
@@ -481,8 +857,12 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "const j = pm.response.json();",
-                  "if (Array.isArray(j) && j.length) pm.collectionVariables.set('sugerenciaId', j[0].id);"
+                  "pm.test('Status 200 y arreglo de sugerencias pendientes', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.be.an('array');",
+                  "  if (j.length && j[0].id) pm.collectionVariables.set('sugerenciaId', j[0].id);",
+                  "});"
                 ]
               }
             }
@@ -496,85 +876,27 @@
               { "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" },
               { "key": "Content-Type", "value": "application/json" }
             ],
+            "description": "US 28: acepta \"aprobada\" o \"rechazada\" sobre una sugerencia pendiente (sugerenciaId). Si no hay sugerencias pendientes en la base (sugerenciaId vacío), devuelve 404.",
             "body": { "mode": "raw", "raw": "{\n  \"estado\": \"aprobada\"\n}" },
             "url": {
               "raw": "{{baseUrl}}/sugerencias/{{sugerenciaId}}",
               "host": ["{{baseUrl}}"],
               "path": ["sugerencias", "{{sugerenciaId}}"]
             }
-          }
-        }
-      ]
-    },
-    {
-      "name": "Molestias",
-      "item": [
-        {
-          "name": "Reportar molestia",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{tokenAlumno}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"ejercicioId\": {{ejercicioId}},\n  \"zona\": \"rodilla\",\n  \"observacion\": \"Molestia de prueba Postman\",\n  \"nivel\": 6\n}"
-            },
-            "url": { "raw": "{{baseUrl}}/molestias", "host": ["{{baseUrl}}"], "path": ["molestias"] }
           },
           "event": [
             {
               "listen": "test",
               "script": {
-                "exec": ["const j = pm.response.json();", "if (j.id) pm.collectionVariables.set('molestiaId', j.id);"]
+                "exec": [
+                  "const hasId = Boolean(pm.collectionVariables.get('sugerenciaId'));",
+                  "pm.test(hasId ? 'Status 200 al aprobar sugerencia' : 'Status 200 o 404 (sin sugerencias pendientes)', () => {",
+                  "  pm.expect(hasId ? [200] : [200, 404]).to.include(pm.response.code);",
+                  "});"
+                ]
               }
             }
           ]
-        },
-        {
-          "name": "Mis molestias",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{tokenAlumno}}" }],
-            "url": { "raw": "{{baseUrl}}/molestias/mias", "host": ["{{baseUrl}}"], "path": ["molestias", "mias"] }
-          }
-        },
-        {
-          "name": "Bandeja de molestias",
-          "request": {
-            "method": "GET",
-            "header": [{ "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" }],
-            "url": { "raw": "{{baseUrl}}/molestias", "host": ["{{baseUrl}}"], "path": ["molestias"] }
-          }
-        },
-        {
-          "name": "Marcar molestia leída",
-          "request": {
-            "method": "PATCH",
-            "header": [{ "key": "Authorization", "value": "Bearer {{tokenEntrenador}}" }],
-            "url": {
-              "raw": "{{baseUrl}}/molestias/{{molestiaId}}/leida",
-              "host": ["{{baseUrl}}"],
-              "path": ["molestias", "{{molestiaId}}", "leida"]
-            }
-          }
-        },
-        {
-          "name": "Seguimiento de molestia",
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Authorization", "value": "Bearer {{tokenAlumno}}" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": { "mode": "raw", "raw": "{\n  \"sesionId\": {{sesionId}},\n  \"nivel\": 4\n}" },
-            "url": {
-              "raw": "{{baseUrl}}/molestias/{{molestiaId}}/seguimiento",
-              "host": ["{{baseUrl}}"],
-              "path": ["molestias", "{{molestiaId}}", "seguimiento"]
-            }
-          }
         }
       ]
     }

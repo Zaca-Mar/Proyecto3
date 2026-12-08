@@ -128,4 +128,84 @@ describe('useGym (TC-67)', () => {
     });
     expect(result.current.resta).toBe(0);
   });
+
+  it('TC-79 (US27): terminar() bloquea el cierre si hay una molestia previa sin revaluar al completar las series', async () => {
+    const terminado = jest.fn();
+    const sesionCompleta: Sesion = {
+      ...sesion,
+      series: [
+        { id: 10, ejercicioId: 7, numero: 1, carga: 50, repeticiones: 10, rpe: 8 },
+        { id: 11, ejercicioId: 7, numero: 2, carga: 50, repeticiones: 10, rpe: 8 },
+      ],
+      seguimientos: [],
+    };
+    const molestiaPrevia = {
+      id: 99,
+      alumnoId: 1,
+      ejercicioId: 7,
+      zona: 'rodilla',
+      observacion: 'dolor previo',
+      nivel: 6,
+      leida: false,
+      creada: '2026-01-05T09:00:00Z',
+      ejercicio: {
+        id: 7,
+        nombre: 'Sentadilla',
+        grupoMuscular: 'Piernas',
+        videoUrl: null,
+        zonas: ['rodilla'],
+        incremento: 2.5,
+      },
+    };
+    apiMock.mockImplementation(async (ruta: string) => {
+      if (ruta === '/ejercicios') return [];
+      if (ruta === '/molestias/mias') return [molestiaPrevia];
+      if (ruta === '/sesiones/actual') return sesionCompleta;
+      return undefined;
+    });
+
+    const { result } = renderHook(() => useGym({ sesion: sesionCompleta, terminado }));
+    await act(async () => {});
+
+    await act(async () => {
+      await result.current.terminar();
+    });
+
+    expect(apiMock).not.toHaveBeenCalledWith('/sesiones/1/cerrar', expect.anything());
+    expect(terminado).not.toHaveBeenCalled();
+    expect(result.current.evaluacion?.molestia.id).toBe(99);
+    expect(result.current.error).toMatch(/Antes de cerrar/i);
+  });
+
+  it('TC-79 (US27): terminar() cierra la sesión cuando las molestias previas ya están evaluadas', async () => {
+    const terminado = jest.fn();
+    const sesionLista: Sesion = {
+      ...sesion,
+      series: [
+        { id: 10, ejercicioId: 7, numero: 1, carga: 50, repeticiones: 10, rpe: 8 },
+        { id: 11, ejercicioId: 7, numero: 2, carga: 50, repeticiones: 10, rpe: 8 },
+      ],
+      seguimientos: [
+        {
+          id: 50,
+          molestiaId: 99,
+          alumnoId: 1,
+          ejercicioId: 7,
+          sesionId: 1,
+          nivel: 4,
+          creada: '2026-01-10T09:30:00Z',
+        },
+      ],
+    };
+
+    const { result } = renderHook(() => useGym({ sesion: sesionLista, terminado }));
+    await act(async () => {});
+
+    await act(async () => {
+      await result.current.terminar();
+    });
+
+    expect(apiMock).toHaveBeenCalledWith('/sesiones/1/cerrar', { method: 'POST' });
+    expect(terminado).toHaveBeenCalledTimes(1);
+  });
 });

@@ -1,6 +1,0 @@
-$kind: http-request
-url: "{{baseUrl}}/auth/entrenadores"
-method: GET
-headers:
-  Authorization: Bearer {{tokenAdmin}}
-order: 7000
