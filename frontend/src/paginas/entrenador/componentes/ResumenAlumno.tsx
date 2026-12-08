@@ -1,5 +1,6 @@
 import { fechaCorta, fechaHora } from '../../../utils/formato';
-import { fmt, severidadDolor, type Resumen } from '../../../dominio/modelos';
+import { etiquetaDolor, fmt, severidadDolor, type Resumen } from '../../../dominio/modelos';
+import { maxMagnitud } from '../../../dominio/magnitud';
 
 interface Props {
   resumen: Resumen | null;
@@ -23,14 +24,60 @@ export default function ResumenAlumno({ resumen, cargando }: Props) {
     );
   }
 
+  const molestiasPorIntensidad = [...resumen.molestias].sort(
+    (a, b) => b.nivel - a.nivel || Number(a.leida) - Number(b.leida),
+  );
   const molestiasOrdenadas = [...resumen.molestias].sort(
     (a, b) => Number(a.leida) - Number(b.leida),
   );
   const sinLeer = resumen.molestias.filter((m) => !m.leida).length;
+  const nivelMaximo = maxMagnitud(resumen.molestias.map((m) => m.nivel));
+  const severidadMaxima = nivelMaximo === null ? '' : severidadDolor(nivelMaximo);
   const maxVolumen = Math.max(1, ...Object.values(resumen.volumenSemanal));
 
   return (
     <div className="panel-resumen">
+      <section className="card panel-molestias-compactas">
+        <div className="fila">
+          <h2>⚑ Molestias activas</h2>
+          {nivelMaximo !== null ? (
+            <span className={`nivel-badge ${severidadMaxima}`}>{nivelMaximo}/10 máx.</span>
+          ) : (
+            <span className="pill">Sin reportes</span>
+          )}
+        </div>
+        {molestiasPorIntensidad.length === 0 ? (
+          <p className="mu">El alumno no reportó molestias activas.</p>
+        ) : (
+          <>
+            <p className="mu">
+              Ordenadas por intensidad de dolor. El color más fuerte marca los ejercicios afectados.
+            </p>
+            <div className="molestias-compactas">
+              {molestiasPorIntensidad.map((m) => {
+                const severidad = severidadDolor(m.nivel);
+                return (
+                  <div
+                    className={`molestia-compacta ${severidad}`}
+                    key={m.id}
+                    title={`${m.ejercicio}: “${m.observacion}”`}
+                  >
+                    <span className={`nivel-badge ${severidad}`}>{m.nivel}/10</span>
+                    <div className="crece">
+                      <b>{m.ejercicio}</b>
+                      <span className="mu">
+                        {m.zona} · {etiquetaDolor(m.nivel)}
+                        {m.leida ? '' : ' · sin leer'}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </section>
+
       <section className="card">
         <div className="fila">
           <div className="fila" style={{ justifyContent: 'flex-start' }}>

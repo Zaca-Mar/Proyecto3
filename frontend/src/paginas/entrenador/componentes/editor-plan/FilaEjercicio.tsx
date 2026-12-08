@@ -1,5 +1,6 @@
 import type { Bloque, EjercicioDraft } from '../../../../dominio/modelos';
-import { BLOQUES } from '../../../../dominio/modelos';
+import { BLOQUES, etiquetaDolor, severidadDolor } from '../../../../dominio/modelos';
+import { maxMagnitud } from '../../../../dominio/magnitud';
 import type { MolestiaResumen } from './useEditorPlan';
 
 interface Props {
@@ -22,17 +23,26 @@ export default function FilaEjercicio({
   onMover,
 }: Props) {
   const zonasAfectadas = [...new Set(molestias.map((m) => m.zona))];
+  const nivelMaximo = maxMagnitud(molestias.map((m) => m.nivel));
+  const severidad = nivelMaximo === null ? '' : severidadDolor(nivelMaximo);
 
   return (
-    <div className={`fila-ejercicio ${molestias.length ? 'con-alerta' : ''}`}>
+    <div className={`fila-ejercicio ${molestias.length ? `con-alerta ${severidad}` : ''}`}>
       <div className="ejercicio-info">
         <div className="fila">
           <b>{e.nombre}</b>
           <span className="pill">{e.grupoMuscular}</span>
         </div>
         {molestias.length > 0 ? (
-          <div className="aviso inline">
-            <b>⚑ Puede afectar una molestia · {zonasAfectadas.join(', ')}</b>
+          <div className={`aviso inline ${severidad}`}>
+            <div className="fila">
+              <b>⚑ Puede afectar una molestia · {zonasAfectadas.join(', ')}</b>
+              {nivelMaximo !== null && (
+                <span className={`nivel-badge ${severidad}`}>
+                  {nivelMaximo}/10 · {etiquetaDolor(nivelMaximo)}
+                </span>
+              )}
+            </div>
             {molestias.slice(0, 2).map((m) => (
               <span key={m.id}>“{m.observacion}”</span>
             ))}
