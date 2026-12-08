@@ -290,6 +290,7 @@ export function useEditorPlan({
     guardando,
     editando,
     totalEjercicios,
+    molestias,
     idsConMolestia,
     zonasMolestia,
     molestiasDelEjercicio,

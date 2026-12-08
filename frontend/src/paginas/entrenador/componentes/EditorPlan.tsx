@@ -93,6 +93,7 @@ export default function EditorPlan({
 
       <SelectorEjercicios
         ejercicios={ejercicios}
+        molestias={editor.molestias}
         idsConMolestia={editor.idsConMolestia}
         zonasMolestia={editor.zonasMolestia}
         onAgregar={editor.agregarEjercicio}
